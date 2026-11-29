@@ -45,9 +45,15 @@ python tools/build_warehouse.py
 python src/alerts.py
 python src/alerts.py --calibrate    # 只看阈值标定表，不写库
 
-# 4. 起看板
+# 4. 导出部署用精简库（可选，只有要发到公网时才需要）
+python tools/export_serve_db.py
+
+# 5. 起看板
 streamlit run app.py
 ```
+
+> 只想要个能看的看板、不想等建模？仓库里已带 `deploy/serve.db`（2.6 MB），
+> `pip install -r requirements.txt && WAREHOUSE_DB=deploy/serve.db streamlit run app.py` 即可。
 
 构建输出示例：
 
@@ -189,7 +195,49 @@ R6_RETENTION     渠道次日留存偏低         2 条
 
 ---
 
-## 五、目录结构
+## 七、公网部署：上传 2.6 MB，而不是 1.2 GB
+
+看板只读 DWS / ADS 层的 15 张汇总表（27,146 行），**一条明细都不读**。
+完整数仓里 99.8% 的体积是 `dwd_event` / `ods_event` 那 284 万条事件，只在建模阶段有用。
+
+所以部署时单独导一份精简库：
+
+```bash
+python tools/export_serve_db.py
+# 27,146 行 · 2.6 MB（完整数仓 1,212 MB → 0.21%）
+# 校验：行数逐表一致 15/15，有效GMV 对账 30,136,021.91 一致，索引 21 个
+```
+
+`app.py` 按下面的顺序自动选源，**不需要改任何代码就能切换**：
+
+| 优先级 | 路径 | 用途 |
+|---|---|---|
+| 1 | `WAREHOUSE_DB` 环境变量 | 部署、测试或数据放在别处时显式指定 |
+| 2 | `data/warehouse.db` | 本地完整数仓（1.2 GB，gitignore） |
+| 3 | `deploy/serve.db` | 仓库内置精简库（2.6 MB，随仓库提交） |
+
+本地可以用精简库跑一遍，确认和完整库表现一致：
+
+```bash
+WAREHOUSE_DB=deploy/serve.db streamlit run app.py
+```
+
+> 已核对：两个库中看板实际读取的 9 张表**内容哈希逐表一致**，五个页面的指标卡渲染结果也完全一致。
+
+**Streamlit Community Cloud 部署**（免费，连接 GitHub 仓库即可）：
+
+1. 打开 [share.streamlit.io](https://share.streamlit.io)，用 GitHub 授权登录；
+2. New app → 选仓库 `DreamingWood-2/data-analysis`、分支 `main`、
+   入口文件 `02-metrics-dashboard/app.py`；
+3. 高级设置里 Python 选 **3.12**（部署后不可改），不需要填 Secrets；
+4. Deploy。
+
+平台会自己按 `requirements.txt` 装依赖。已知限制：只在美国节点、闲置 12 小时休眠
+（首个访客点一下唤醒）、不能绑自定义域名。**不要频繁重部署**，会触发公平使用限制。
+
+---
+
+## 八、目录结构
 
 ```
 02-metrics-dashboard/
@@ -207,14 +255,17 @@ R6_RETENTION     渠道次日留存偏低         2 条
 │   ├── 指标字典.md      12 项指标全口径说明，兼指标体系面试稿
 │   └── 告警规则.md      6 条规则、阈值标定过程、处置 SOP、已知局限
 ├── tools/
-│   └── build_warehouse.py   编排执行四层 + 打印行数/耗时 + 跑 DQC
-├── data/               本地数据（已 gitignore）
+│   ├── build_warehouse.py   编排执行四层 + 打印行数/耗时 + 跑 DQC
+│   └── export_serve_db.py   从完整数仓导出部署用精简库（2.6 MB）
+├── deploy/
+│   └── serve.db        精简库（仅 DWS/ADS，随仓库提交，公网部署数据源）
+├── data/               本地完整数据（已 gitignore）
 └── screenshots/        看板截图（README 引用）
 ```
 
 ---
 
-## 七、技术栈
+## 九、技术栈
 
 - **SQL**：窗口函数、CTE、递归 CTE（日期维）、`LEFT JOIN` 补全无数据日、`COALESCE`/`NULLIF` 防空、
   复合索引设计、`ATTACH` 跨库只读挂载

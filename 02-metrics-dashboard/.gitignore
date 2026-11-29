@@ -1,4 +1,4 @@
-# 数据文件体积过大（shop.db ~467MB / warehouse.db ~500MB），不入库，靠 src/gen_data.py 复现
+# 数据文件体积过大（shop.db 467 MB / warehouse.db 1.2 GB），不入库，靠 src/gen_data.py 复现
 data/
 *.db
 *.db-journal
@@ -7,3 +7,7 @@ screenshots/*.mp4
 __pycache__/
 *.pyc
 .DS_Store
+
+# 例外：部署用的精简库必须入库。它只有 2.6 MB，
+# 是 DWS/ADS 汇总层的子集（看板一条明细都不读），公网部署时当数据源。
+!deploy/serve.db

@@ -4,7 +4,11 @@
 
 四个视图 + 一个告警中心，全部只读 ADS / DWS 层，不碰明细表。
 
-    有效GMV 3,013.60 万 · 12 项指标 · 数据源 data/warehouse.db
+    有效GMV 3,013.60 万 · 12 项指标
+
+数据源（自动选，见 resolve_db）：
+    data/warehouse.db 完整数仓 1.2 GB（本地构建）
+    deploy/serve.db   精简库 2.6 MB（随仓库提交，公网部署用）
 
 启动：
     python tools/build_warehouse.py     # 首次或重建
@@ -33,7 +37,41 @@ import plotly.graph_objects as go
 import streamlit as st
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(HERE, "data", "warehouse.db")
+
+
+def resolve_db() -> tuple[str, str]:
+    """按优先级选数据源，返回 (路径, 人读名字)。
+
+    1. `WAREHOUSE_DB` 环境变量 —— 部署、测试或数据放在别处时显式指定
+    2. `data/warehouse.db`    —— 本地完整数仓（构建产物，1.2 GB，不入库）
+    3. `deploy/serve.db`      —— 仓库内置精简库（仅 DWS/ADS，2.6 MB）
+
+    第 3 条是给公网部署用的。看板只读汇总层，那 284 万条明细一条都不需要，
+    所以没必要把 1.2 GB 传上去——既慢，也会顶到托管平台的内存上限。
+    """
+    cands: list[tuple[str, str]] = []
+    env = os.environ.get("WAREHOUSE_DB", "").strip()
+    if env:
+        cands.append((env if os.path.isabs(env) else os.path.join(HERE, env),
+                      f"{os.path.basename(env)}（环境变量）"))
+    cands += [
+        (os.path.join(HERE, "data", "warehouse.db"), "data/warehouse.db（完整数仓）"),
+        (os.path.join(HERE, "deploy", "serve.db"), "deploy/serve.db（精简库）"),
+    ]
+    tried = []
+    for path, label in cands:
+        tried.append(label)
+        if os.path.exists(path):
+            return path, label
+    st.error("找不到任何数据源，已尝试：\n\n"
+             + "\n".join(f"- `{t}`" for t in tried)
+             + "\n\n本地首次运行：\n\n```bash\npython src/gen_data.py\n"
+               "python tools/build_warehouse.py\npython tools/export_serve_db.py\n```\n\n"
+               "或用 `WAREHOUSE_DB=/path/to/warehouse.db streamlit run app.py` 指定。")
+    st.stop()
+
+
+DB, DB_LABEL = resolve_db()
 
 # ------------------------------------------------------------------ 全局样式
 
@@ -104,12 +142,6 @@ def load(mtime: float) -> dict[str, pd.DataFrame]:
     return out
 
 
-if not os.path.exists(DB):
-    st.error("找不到数仓 `data/warehouse.db`。\n\n"
-             "先在项目目录执行：\n\n"
-             "```bash\npython src/gen_data.py\npython tools/build_warehouse.py\n```")
-    st.stop()
-
 D = load(os.path.getmtime(DB))
 ov, ch, ca = D["ads_overview_daily"], D["ads_channel_daily"], D["ads_category_daily"]
 rt, rp, ph = D["dws_user_retention"], D["dws_user_repurchase"], D["ads_product_health"]
@@ -147,6 +179,9 @@ with st.sidebar:
             "两个都对但别混报\n"
             "- **动销率** 用日均口径，30 日累计恒为 100% 已退化\n"
             "- 数据合成，种子 `SEED=20261127`，可完整复现")
+
+    db_mb = os.path.getsize(DB) / 1048576
+    st.caption(f"数据源 `{DB_LABEL}` · {db_mb:.1f} MB")
 
 S, E = pd.Timestamp(s_date), pd.Timestamp(e_date)
 NDAY = max((E - S).days + 1, 1)
@@ -307,11 +342,14 @@ def page_overview():
         # 表格里的百分比统一先乘 100 再用 "%.2f%%"，否则 0.345 会被格式化成 "0.35%"（错一个量级）
         funnel["环节转化"] = funnel["环节转化"] * 100
         funnel["累计转化"] = funnel["累计转化"] * 100
+        # 首行"曝光"没有上一环节，环节转化是 NaN；NumberColumn 会把 NaN 渲染成字面量 None，
+        # 所以显式转成 "—"。不能填 0，0% 会被读成"曝光全部流失"
+        funnel["环节转化"] = funnel["环节转化"].map(
+            lambda v: "—" if pd.isna(v) else f"{v:.2f}%")
+        funnel["累计转化"] = funnel["累计转化"].map(lambda v: f"{v:.2f}%")
         st.dataframe(funnel, hide_index=True, width="stretch",
                      column_config={
-                         "次数": st.column_config.NumberColumn(format="%d"),
-                         "环节转化": st.column_config.NumberColumn(format="%.2f%%"),
-                         "累计转化": st.column_config.NumberColumn(format="%.2f%%")})
+                         "次数": st.column_config.NumberColumn(format="%d")})
         st.caption("环节转化下跌但累计转化平稳 = 漏斗某一段被前序稀释，不是单点故障")
 
     st.markdown("**退款与金额结构**")
@@ -726,5 +764,5 @@ def page_alert():
  "④ 留存与复购": page_retention, "⑤ 告警中心": page_alert}[page]()
 
 st.divider()
-st.caption(f"数仓 `data/warehouse.db` · ADS/DWS 层只读 · 数据合成（SEED=20261127）· "
+st.caption(f"数据源 `{DB_LABEL}` · ADS/DWS 层只读 · 数据合成（SEED=20261127）· "
            f"12 项指标口径见 `docs/指标字典.md` · 告警规则见 `src/alerts.py`")

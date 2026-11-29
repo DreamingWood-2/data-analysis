@@ -1,8 +1,9 @@
-# 数仓构建只需 Python 标准库（sqlite3）
-# 数据生成
-numpy>=1.24
-pandas>=2.0
+# 数仓构建只需 Python 标准库（sqlite3），以下仅数据生成 / 看板 / 告警需要
+numpy>=1.24,<3
+pandas>=2.0,<4
 
 # 看板与告警
-streamlit>=1.30
-plotly>=5.18
+# 固定版本：Streamlit 小版本之间 API 有变动（如 ProgressColumn、AppTest），
+# 公网部署时由平台重新装依赖，不锁版本会被升级搞坏
+streamlit==1.58.0
+plotly>=5.18,<7
