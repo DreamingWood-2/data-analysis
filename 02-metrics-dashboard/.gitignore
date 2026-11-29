@@ -1,0 +1,9 @@
+# 数据文件体积过大（shop.db ~467MB / warehouse.db ~500MB），不入库，靠 src/gen_data.py 复现
+data/
+*.db
+*.db-journal
+*.csv
+screenshots/*.mp4
+__pycache__/
+*.pyc
+.DS_Store

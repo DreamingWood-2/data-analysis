@@ -1,0 +1,4 @@
+# 数仓构建只需 Python 标准库（sqlite3）
+# 数据生成需要以下两个包
+numpy>=1.24
+pandas>=2.0
