@@ -13,7 +13,7 @@ A/B 实验主分析流程（可完整复现）
   5. 综合起来，该不该上线？
 
 运行：
-    /opt/anaconda3/bin/python src/analysis.py
+    python src/analysis.py
 
 输出：
     终端打印完整分析过程

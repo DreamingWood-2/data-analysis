@@ -21,7 +21,7 @@
 因为"愿不愿意付费"本身就是用户意愿的代理变量，无法被观测变量完全控制。
 
 运行：
-    /opt/anaconda3/bin/python src/causal_inference.py
+    python src/causal_inference.py
 """
 
 from __future__ import annotations
