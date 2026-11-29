@@ -77,6 +77,17 @@ DB, DB_LABEL = resolve_db()
 
 st.set_page_config(page_title="电商经营指标看板", page_icon="📈", layout="wide")
 
+# 六列 KPI 在 1280–1400 宽的笔记本上一行放不下，默认 2.25rem 会被省略号截成
+# 「1,055.5…」。收一档字号 + 收紧行高，保证金额这类最长值完整显示。
+st.markdown(
+    """<style>
+    [data-testid="stMetricValue"] { font-size: 1.55rem; line-height: 1.3; }
+    [data-testid="stMetricLabel"] { font-size: 0.82rem; }
+    [data-testid="stMetricDelta"] { font-size: 0.8rem; }
+    </style>""",
+    unsafe_allow_html=True,
+)
+
 C_MAIN, C_WARN, C_BAD, C_OK = "#2563eb", "#f59e0b", "#dc2626", "#16a34a"
 C_MUTED, GRID, TEXT = "#94a3b8", "#e8ecf1", "#334155"
 PALETTE = ["#2563eb", "#f59e0b", "#16a34a", "#dc2626", "#7c3aed", "#0891b2"]
