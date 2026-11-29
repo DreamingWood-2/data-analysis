@@ -1,0 +1,164 @@
+{
+  "sample": {
+    "control": "gate_40",
+    "treat": "gate_30",
+    "n_control": 44700,
+    "n_treat": 45489
+  },
+  "srm": {
+    "n_control": 44700,
+    "n_treat": 45489,
+    "actual_ratio": 0.49562585237667567,
+    "expected_ratio": 0.5,
+    "chi2": 6.9024049496058275,
+    "p_value": 0.008607987810836243,
+    "alpha": 0.001,
+    "passed": true
+  },
+  "power": {
+    "baseline_ret7": 0.18096196868008949,
+    "n_required_per_group_mde1pp": 23763,
+    "mde_at_current_n_pp": 0.7270473636400071
+  },
+  "retention": {
+    "次日留存": {
+      "p_control": 0.4404697986577181,
+      "p_treat": 0.45558266833740024,
+      "diff_pp": 1.5112869679682117,
+      "rel_lift_pct": 3.431079662155471,
+      "z": 4.563101585115308,
+      "p_value": 5.0403411117465846e-06,
+      "ci_low_pp": 0.8622451456010718,
+      "ci_high_pp": 2.1603287903353516,
+      "se_pp": 0.3311498718786155,
+      "significant": true
+    },
+    "七日留存": {
+      "p_control": 0.18096196868008949,
+      "p_treat": 0.1939150124205852,
+      "diff_pp": 1.2953043740495718,
+      "rel_lift_pct": 7.157881755472352,
+      "z": 4.983035755276812,
+      "p_value": 6.259437850836818e-07,
+      "ci_low_pp": 0.786014426526149,
+      "ci_high_pp": 1.8045943215729947,
+      "se_pp": 0.25984658470290106,
+      "significant": true
+    }
+  },
+  "gamerounds": {
+    "all": {
+      "mean_control": 52.004809843400444,
+      "mean_treat": 48.36536305480446,
+      "median_control": 15.0,
+      "median_treat": 14.0,
+      "diff": -3.6394467885959827,
+      "diff_pct": -6.998288811275864,
+      "ci_low": -6.665937758719158,
+      "ci_high": -1.0494130869606224,
+      "t": -2.422252816518491,
+      "p_value": 0.015427335233106515,
+      "cohens_d": -0.016175017460619966,
+      "significant": true
+    },
+    "zero_rate_control": 0.05239373601789709,
+    "zero_rate_treat": 0.056321308448196265,
+    "zero_rate_p": 0.009708244076454382,
+    "among_active": {
+      "mean_control": 54.88018792199821,
+      "mean_treat": 51.25193933887763,
+      "median_control": 17.0,
+      "median_treat": 16.0,
+      "diff": -3.6282485831205804,
+      "diff_pct": -6.611217491232808,
+      "ci_low": -7.01329554569681,
+      "ci_high": -0.9783600187429036,
+      "t": -2.289707673054533,
+      "p_value": 0.022041636608825684,
+      "cohens_d": -0.015713235614901604,
+      "significant": true
+    }
+  },
+  "paid": {
+    "p_control": 0.025369127516778524,
+    "p_treat": 0.02602827057090725,
+    "diff_pp": 0.06591430541287267,
+    "rel_lift_pct": 2.598209393258738,
+    "z": 0.6254375069067727,
+    "p_value": 0.5316839519812109,
+    "ci_low_pp": -0.14062155480938418,
+    "ci_high_pp": 0.2724501656351295,
+    "se_pp": 0.10537737522290477,
+    "significant": false
+  },
+  "heterogeneity": {
+    "by_channel": [
+      {
+        "p_control": 0.1855284263054714,
+        "p_treat": 0.20149650225803595,
+        "diff_pp": 1.5968075952564553,
+        "rel_lift_pct": 8.606808277602278,
+        "z": 4.288413308435133,
+        "p_value": 1.7995400813586554e-05,
+        "ci_low_pp": 0.8672285040459616,
+        "ci_high_pp": 2.326386686466949,
+        "se_pp": 0.37224107022645325,
+        "significant": true,
+        "channel": "自然量"
+      },
+      {
+        "p_control": 0.15111546578233342,
+        "p_treat": 0.16308048974860537,
+        "diff_pp": 1.1965023966271944,
+        "rel_lift_pct": 7.917802393241703,
+        "z": 2.70361066845941,
+        "p_value": 0.006859060311800015,
+        "ci_low_pp": 0.3297543559767838,
+        "ci_high_pp": 2.063250437277605,
+        "se_pp": 0.4422265141029163,
+        "significant": true,
+        "channel": "投放"
+      },
+      {
+        "p_control": 0.2136181575433912,
+        "p_treat": 0.22186813186813187,
+        "diff_pp": 0.8249974324740672,
+        "rel_lift_pct": 3.8620192307692274,
+        "z": 1.3441391661829896,
+        "p_value": 0.17890338899910685,
+        "ci_low_pp": -0.3778152378689758,
+        "ci_high_pp": 2.0278101028171105,
+        "se_pp": 0.6136912105684981,
+        "significant": false,
+        "channel": "社交"
+      }
+    ],
+    "interaction_p_min": 0.3934593767221565
+  },
+  "multiple_comparison": [
+    {
+      "metric": "次日留存",
+      "p_raw": 5.0403411117465846e-06,
+      "p_adjusted": 2.0161364446986338e-05,
+      "significant_after_correction": true
+    },
+    {
+      "metric": "七日留存",
+      "p_raw": 6.259437850836818e-07,
+      "p_adjusted": 2.503775140334727e-06,
+      "significant_after_correction": true
+    },
+    {
+      "metric": "付费率",
+      "p_raw": 0.5316839519812109,
+      "p_adjusted": 1.0,
+      "significant_after_correction": false
+    },
+    {
+      "metric": "游戏局数",
+      "p_raw": 0.015427335233106515,
+      "p_adjusted": 0.06170934093242606,
+      "significant_after_correction": false
+    }
+  ]
+}
