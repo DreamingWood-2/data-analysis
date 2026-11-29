@@ -3,11 +3,15 @@
 从一份业务库出发，建一套完整的四层数仓（ODS → DWD → DWS → ADS），
 在 ADS 层沉淀 **12 项可监控的指标体系**，再往上做 **Streamlit 四视图看板 + 6 条标定过的告警规则**。
 
+> **在线看板：[dreamingwood-metrics.streamlit.app](https://dreamingwood-metrics.streamlit.app)**
+> 社区版实例闲置会休眠，首次打开需等 10–30 秒唤醒；数据读的是仓库内置的 `deploy/serve.db`（2.6 MB），
+> 不依赖本地重建数仓，所以线上看到的数与本地 `streamlit run app.py` 完全一致。
+
 | 交付 | 内容 | 入口 |
 |---|---|---|
 | 数仓建模 | ODS/DWD/DWS/ADS 四层 + 18 项数据质量校验 | `sql/` · `tools/build_warehouse.py` |
 | 指标体系 | 12 项指标全口径，兼面试稿 | [`docs/指标字典.md`](docs/指标字典.md) |
-| 看板 | 四视图 + 告警中心 | `app.py`（`streamlit run app.py`） |
+| 看板 | 四视图 + 告警中心 | [在线看板 ↗](https://dreamingwood-metrics.streamlit.app) · `app.py` |
 | 告警 | 6 条规则 + 阈值标定 + 处置 SOP | [`docs/告警规则.md`](docs/告警规则.md) · `src/alerts.py` |
 
 ![大盘总览](screenshots/01-overview.png)
